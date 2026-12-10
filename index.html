@@ -100,7 +100,7 @@ const record5=record;record=function(t){record5(t);chime()};
 
 /* V0.7 sprite renderer: original 384x256 sheets */
 const characterSheets={male:new Image(),female:new Image()};
-for(const kind of Object.keys(characterSheets))characterSheets[kind].src='assets/'+kind+'_walk.png';
+for(const kind of Object.keys(characterSheets))characterSheets[kind].src='./'+kind+'_walk.png';
 const placeholderPerson=person;
 person=function(x,y,color,dir=0,hair=false,motion=0){
 if(color!=='#628f79'&&!(color==='#c77e83'&&hair))return placeholderPerson(x,y,color,dir,hair,motion);
