@@ -97,4 +97,17 @@ const target5=target;target=function(){if(s.room==='town'){if(heldCrate>=0)retur
 const furniture5=furniture;furniture=function(f){if(f.rotation){g.save();g.translate(f.x,f.y);g.rotate(Math.PI/2);furniture5({...f,x:0,y:0});g.restore()}else furniture5(f)};
 const draw5=draw;draw=function(){draw5();if(s.room==='town'){g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));v6().crates.forEach((a,i)=>{if(i===heldCrate)return;rect(a.x-9,a.y-12,18,16,'#9e7856');rect(a.x-7,a.y-10,14,2,'#d1a476');rect(a.x-7,a.y-3,14,2,'#d1a476')});rect(464,307,12,16,'#8e6e50');label('Daily board',470,302);if(heldCrate>=0){rect(s.x-9,s.y-14,18,13,'#9e7856');rect(s.x-7,s.y-11,14,2,'#d1a476')}g.restore()}};
 const record5=record;record=function(t){record5(t);chime()};
+
+/* V0.7 sprite renderer: original 384x256 sheets */
+const characterSheets={male:new Image(),female:new Image()};
+for(const kind of Object.keys(characterSheets))characterSheets[kind].src='assets/'+kind+'_walk.png';
+const placeholderPerson=person;
+person=function(x,y,color,dir=0,hair=false,motion=0){
+if(color!=='#628f79'&&!(color==='#c77e83'&&hair))return placeholderPerson(x,y,color,dir,hair,motion);
+const img=characterSheets[hair?'female':'male'];
+if(!img.complete||img.naturalWidth!==384||img.naturalHeight!==256)return placeholderPerson(x,y,color,dir,hair,motion);
+const row=[0,1,2,3][dir]||0,frame=motion?Math.floor(motion*.65)%6:0;
+g.imageSmoothingEnabled=false;
+g.drawImage(img,frame*64,row*64,64,64,Math.round(x-24),Math.round(y-42),48,48);
+};
 </script></body></html>
