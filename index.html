@@ -99,16 +99,22 @@ const draw5=draw;draw=function(){draw5();if(s.room==='town'){g.save();g.translat
 const record5=record;record=function(t){record5(t);chime()};
 
 /* V0.7 sprite renderer: original 384x256 sheets */
-const characterSheets={male:new Image(),female:new Image()};
-for(const kind of Object.keys(characterSheets))characterSheets[kind].src='./'+kind+'_walk.png';
+const characterSheets={male:new Image(),female:new Image()},aligned={};
+for(const kind of Object.keys(characterSheets)){
+ const img=characterSheets[kind];img.onload=()=>{const cv=document.createElement('canvas');cv.width=384;cv.height=256;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);const p=ctx.getImageData(0,0,384,256).data;aligned[kind]=Array.from({length:4},(_,row)=>Array.from({length:6},(_,col)=>{let l=64,r=-1,t=64,b=-1;for(let y=0;y<64;y++)for(let x=0;x<64;x++){if(p[((row*64+y)*384+col*64+x)*4+3]>100){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}}return r<0?{cx:32,b:58}:{cx:(l+r+1)/2,b:b+1}}))};img.src='./'+kind+'_walk.png';
+}
 const placeholderPerson=person;
 person=function(x,y,color,dir=0,hair=false,motion=0){
 if(color!=='#628f79'&&!(color==='#c77e83'&&hair))return placeholderPerson(x,y,color,dir,hair,motion);
-const img=characterSheets[hair?'female':'male'];
+const kind=hair?'female':'male',img=characterSheets[kind];
 if(!img.complete||img.naturalWidth!==384||img.naturalHeight!==256)return placeholderPerson(x,y,color,dir,hair,motion);
-const row=[0,1,2,3][dir]||0,frame=motion?Math.floor(motion*.65)%6:0;
+const row=[0,1,2,3][dir]||0,step=Math.floor(motion*.52)%6,frame=motion?(hair?[0,1,2,3,4,5][step]:step):0;
+const anchor=aligned[kind]?.[row]?.[frame]||{cx:32,b:58},scale=.75;
+const bob=motion&&!hair?[0,1,2,0,1,2][step]:0;
+const sway=motion&&!hair?[0,-1,-1,0,1,1][step]:0;
 g.imageSmoothingEnabled=false;
-g.drawImage(img,frame*64,row*64,64,64,Math.round(x-24),Math.round(y-42),48,48);
+const dx=Math.round(x-anchor.cx*scale+sway),dy=Math.round(y+3-anchor.b*scale-bob);
+if(motion&&!hair){const cut=46;g.drawImage(img,frame*64,row*64,64,cut,dx,dy,48,cut*scale);const stride=[0,-2,-1,0,2,1][step];g.drawImage(img,frame*64,row*64+cut,32,64-cut,dx+stride,dy+cut*scale,24,(64-cut)*scale);g.drawImage(img,frame*64+32,row*64+cut,32,64-cut,dx-stride,dy+cut*scale,24,(64-cut)*scale)}else g.drawImage(img,frame*64,row*64,64,64,dx,dy,48,48);
 };
 
 /* V0.8 procedural environment artwork */
